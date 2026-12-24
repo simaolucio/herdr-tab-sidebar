@@ -17,6 +17,39 @@ The picture is a made-up session drawn by `demo/run.py --svg`; see
   own row. A trailing `!` means one of them is blocked or done.
 - Selecting a row focuses that tab's representative pane.
 
+## Fork: machine grouping
+
+This fork (`simaolucio/herdr-tab-sidebar`, plugin id `simaolucio.tab-sidebar`)
+adds a third level for a client connected to several machines: rows are
+grouped by machine, then workspace, then tab.
+
+```
+personalbox
+  api-server
+    fix-login · ○
+    rate-limit · +1 · ◐
+  web-app
+    dark-mode · ◐
+workbox
+  infra
+    deploy · ✓
+```
+
+Each Herdr server only sees its own panes, so **install the plugin on every
+machine** and give each one a `machine.json` in its plugin config directory
+(`herdr plugin config-dir simaolucio.tab-sidebar`):
+
+```json
+{"name": "workbox", "order": 2}
+```
+
+- `name` is the machine heading; it defaults to the short hostname.
+- `order` sorts machines, lowest first (default 1000; ties sort by name).
+- Without `machine.json` the plugin behaves like upstream (workspace > tab).
+- After editing the file, run `herdr plugin action invoke simaolucio.tab-sidebar.resync`.
+- A machine without the plugin still shows its agents, ungrouped, after all
+  grouped machines, with only a state icon.
+
 ## Requirements
 
 - Herdr 0.9.1 or later.
@@ -26,8 +59,8 @@ The picture is a made-up session drawn by `demo/run.py --svg`; see
 ## Install
 
 ```sh
-herdr plugin install tyamanak/herdr-tab-sidebar
-herdr plugin action invoke tyamanak.tab-sidebar.apply
+herdr plugin install simaolucio/herdr-tab-sidebar
+herdr plugin action invoke simaolucio.tab-sidebar.apply
 ```
 
 This rewrites `config.toml`, adding `[ui.sidebar.agents]`.
@@ -43,14 +76,14 @@ Run the following steps in order.
 1. Release the plugin
 
    ```sh
-   herdr plugin action invoke tyamanak.tab-sidebar.release
+   herdr plugin action invoke simaolucio.tab-sidebar.release
    ```
 
 2. Check the state
 
    ```sh
-   herdr plugin action invoke tyamanak.tab-sidebar.status
-   herdr plugin log list --plugin tyamanak.tab-sidebar
+   herdr plugin action invoke simaolucio.tab-sidebar.status
+   herdr plugin log list --plugin simaolucio.tab-sidebar
    ```
 
    Make sure the newest `status` entry ends with `state: released` before
@@ -60,7 +93,7 @@ Run the following steps in order.
 3. Uninstall
 
    ```sh
-   herdr plugin uninstall tyamanak.tab-sidebar
+   herdr plugin uninstall simaolucio.tab-sidebar
    ```
 
 To remove the plugin's lines from `config.toml` manually, see

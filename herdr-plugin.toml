@@ -1,8 +1,8 @@
-id = "tyamanak.tab-sidebar"
-name = "Tab Sidebar"
+id = "simaolucio.tab-sidebar"
+name = "Tab Sidebar (machine groups)"
 version = "0.1.0"
 min_herdr_version = "0.9.1"
-description = "List agent tabs vertically in the Agents panel, grouped by workspace in Spaces order"
+description = "List agent tabs vertically in the Agents panel, grouped by machine, then workspace in Spaces order"
 platforms = ["macos", "linux"]
 
 # python3 is looked up on the PATH of the Herdr server, which need not match
@@ -14,25 +14,25 @@ command = ["python3", "main.py", "event"]
 [[actions]]
 id = "apply"
 title = "Tab Sidebar: apply"
-description = "Add the Agents row layout to config.toml and show tabs grouped by workspace"
+description = "List agent tabs vertically in the Agents panel, grouped by machine, then workspace in Spaces order"
 command = ["python3", "main.py", "apply"]
 
 [[actions]]
 id = "release"
 title = "Tab Sidebar: release"
-description = "Remove the row layout, the view and every token, restoring the standard Agents panel"
+description = "List agent tabs vertically in the Agents panel, grouped by machine, then workspace in Spaces order"
 command = ["python3", "main.py", "release"]
 
 [[actions]]
 id = "resync"
 title = "Tab Sidebar: resync"
-description = "Rewrite the view and every token from the current session"
+description = "List agent tabs vertically in the Agents panel, grouped by machine, then workspace in Spaces order"
 command = ["python3", "main.py", "resync"]
 
 [[actions]]
 id = "status"
 title = "Tab Sidebar: status"
-description = "Report whether the plugin is applied or released; changes nothing"
+description = "List agent tabs vertically in the Agents panel, grouped by machine, then workspace in Spaces order"
 command = ["python3", "main.py", "status"]
 
 # Workspace order comes from Herdr's own workspace_order sort, so moving or

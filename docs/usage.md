@@ -23,8 +23,8 @@ each other's work.
 ## Check
 
 ```sh
-herdr plugin action invoke tyamanak.tab-sidebar.status
-herdr plugin log list --plugin tyamanak.tab-sidebar
+herdr plugin action invoke simaolucio.tab-sidebar.status
+herdr plugin log list --plugin simaolucio.tab-sidebar
 ```
 
 Look at the last line of the newest `status` entry in the log. It is
@@ -48,10 +48,10 @@ Both commands are read-only.
 
 | Action | Effect |
 |---|---|
-| `tyamanak.tab-sidebar.apply` | add the block to `config.toml`, reload the config, set the view, write all tokens |
-| `tyamanak.tab-sidebar.release` | clear the view and all tokens, remove the block, reload the config |
-| `tyamanak.tab-sidebar.resync` | write the view and every token again from the current session |
-| `tyamanak.tab-sidebar.status` | report the state; changes nothing |
+| `simaolucio.tab-sidebar.apply` | add the block to `config.toml`, reload the config, set the view, write all tokens |
+| `simaolucio.tab-sidebar.release` | clear the view and all tokens, remove the block, reload the config |
+| `simaolucio.tab-sidebar.resync` | write the view and every token again from the current session |
+| `simaolucio.tab-sidebar.status` | report the state; changes nothing |
 
 The list updates automatically as the session changes (workspaces renamed;
 tabs created, closed, renamed, or moved; panes closed or moved; agents
@@ -63,7 +63,7 @@ still looks stale, run `resync`.
 To update, install the plugin again; Herdr replaces its checkout:
 
 ```sh
-herdr plugin install tyamanak/herdr-tab-sidebar
+herdr plugin install simaolucio/herdr-tab-sidebar
 ```
 
 ## Limits
@@ -79,11 +79,11 @@ herdr plugin install tyamanak/herdr-tab-sidebar
   any view from another plugin, and another plugin setting the view will
   overwrite this one. Using it alongside such a plugin has not been tried.
 - Agents on another machine (Herdr can show several machines in one client)
-  are listed after the local groups, but only with the machine name and the
-  state icon. The row layout is one definition for every row, and the
-  plugin's tokens exist only on local panes. This is based on the code and
-  unit tests; it has not been checked on a real remote connection. If you work
-  that way most of the time, run `release` first.
+  are grouped under a heading per machine when every machine runs this plugin
+  with a `machine.json` (see the README). A machine without the plugin is
+  listed after the grouped machines with only a state icon: the row layout is
+  one definition for every row, and the plugin's tokens exist only on panes of
+  servers that run it.
 - In tabs with multiple agents, the other agents cannot be reached with
   next/previous agent while the plugin is applied.
 - Herdr runs at most 32 plugin commands at once and drops the rest. If a large

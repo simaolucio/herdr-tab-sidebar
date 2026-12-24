@@ -7,7 +7,7 @@ so the ordering, representative and heading rules can be unit tested from JSON.
 from __future__ import annotations
 
 import unicodedata
-from typing import Dict, List, Optional
+from typing import Dict, List, NamedTuple, Optional
 
 TOKEN_MANAGED = "ts_m"
 TOKEN_REP = "ts_rep"
@@ -15,7 +15,13 @@ TOKEN_POS = "ts_pos"
 TOKEN_GROUP = "ts_group"
 TOKEN_LABEL = "ts_label"
 TOKEN_EXTRA = "ts_extra"
-TOKENS = (TOKEN_MANAGED, TOKEN_REP, TOKEN_POS, TOKEN_GROUP, TOKEN_LABEL, TOKEN_EXTRA)
+# Machine grouping (simaolucio fork). Each Herdr server only sees its own
+# panes, so every machine runs this plugin and marks its own rows with a sort
+# key and, on its first row, a machine heading.
+TOKEN_HOST = "ts_host"
+TOKEN_HOST_HEAD = "ts_hhead"
+TOKENS = (TOKEN_MANAGED, TOKEN_REP, TOKEN_POS, TOKEN_GROUP, TOKEN_LABEL, TOKEN_EXTRA,
+          TOKEN_HOST, TOKEN_HOST_HEAD)
 
 # Herdr caps token values at 80 characters and trims surrounding whitespace.
 MAX_VALUE_CHARS = 80
@@ -27,6 +33,22 @@ PAD = "⠀⠀"
 ATTENTION_STATUSES = ("blocked", "done")
 
 Tokens = Dict[str, Optional[str]]
+
+
+class Machine(NamedTuple):
+    """This server's place in a multi-machine Agents panel.
+
+    ``name`` is the heading shown above the machine's workspaces. ``order``
+    puts machines in a fixed order across the combined list: every server
+    computes the same key for itself, so the client's sort groups them.
+    """
+
+    name: str
+    order: int = 1000
+
+    @property
+    def sort_key(self) -> str:
+        return clip("%06d-%s" % (max(0, min(self.order, 999999)), self.name.lower()))
 
 
 def token_map(raw) -> Dict[str, str]:
@@ -52,8 +74,12 @@ def clip(text: str, limit: int = MAX_VALUE_CHARS) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-def build_plan(snapshot: dict) -> dict:
+def build_plan(snapshot: dict, machine: Optional[Machine] = None) -> dict:
     """Return the desired tokens and the resulting display order.
+
+    With ``machine``, rows are grouped machine > workspace > tab: the first row
+    carries a machine heading and every row the machine's sort key. Without
+    it, the plan is the upstream workspace > tab layout.
 
     Result keys:
       ``desired``: pane_id -> {token: value or None} for every pane in the
@@ -93,6 +119,7 @@ def build_plan(snapshot: dict) -> dict:
 
     desired: Dict[str, Tokens] = {p: {t: None for t in TOKENS} for p in pane_ids}
     rows = []
+    machine_heading_done = machine is None
     for ws_index, workspace in enumerate(workspaces):
         ws_id = workspace.get("workspace_id")
         ws_tabs = [t for t in tabs if t.get("workspace_id") == ws_id]
@@ -111,8 +138,18 @@ def build_plan(snapshot: dict) -> dict:
 
             heading = None if heading_done else clip(workspace.get("label") or ws_id or "")
             heading_done = True
+            host_heading = None if machine_heading_done else clip(machine.name)
+            machine_heading_done = True
             tab_label = str(tab.get("label") or "").strip() or "tab %s" % tab.get("number", position + 1)
-            pad = "" if heading else PAD
+            group = heading
+            if machine is None:
+                pad = "" if heading else PAD
+            else:
+                # Three levels: machine at column 1, workspace at 3, tab at 5.
+                # An entry's first line is indented 1 column and later lines 3.
+                if heading and not host_heading:
+                    group = PAD + clip(heading, MAX_VALUE_CHARS - len(PAD))
+                pad = PAD if heading else PAD + PAD
             label = pad + clip(tab_label, MAX_VALUE_CHARS - len(pad))
             extra = None
             if others:
@@ -125,9 +162,11 @@ def build_plan(snapshot: dict) -> dict:
                     TOKEN_MANAGED: "1",
                     TOKEN_REP: "1",
                     TOKEN_POS: "%04d" % position,
-                    TOKEN_GROUP: heading or None,
+                    TOKEN_GROUP: group or None,
                     TOKEN_LABEL: label,
                     TOKEN_EXTRA: extra,
+                    TOKEN_HOST: machine.sort_key if machine else None,
+                    TOKEN_HOST_HEAD: host_heading,
                 }
             )
             rows.append(
@@ -136,6 +175,7 @@ def build_plan(snapshot: dict) -> dict:
                     "workspace_id": ws_id,
                     "tab_id": tab.get("tab_id"),
                     "pane_id": rep,
+                    "machine_heading": host_heading,
                     "heading": heading or None,
                     "label": tab_label,
                     "extra": extra,
@@ -186,6 +226,9 @@ def view_request(source: str) -> dict:
         },
         "sort": [
             {"field": {"token": TOKEN_MANAGED}, "order": "asc"},
+            # Absent on every row when machine grouping is off, so it then
+            # changes nothing.
+            {"field": {"token": TOKEN_HOST}, "order": "asc"},
             {"field": "workspace_order", "order": "asc"},
             {"field": {"token": TOKEN_POS}, "order": "asc"},
             {"field": "tab_order", "order": "asc"},
@@ -197,9 +240,13 @@ def view_request(source: str) -> dict:
 def render_preview(plan: dict) -> str:
     """The managed rows as the Agents panel would list them (text only)."""
     lines = []
+    grouped = any(row.get("machine_heading") for row in plan["rows"])
+    indent = "  " if grouped else ""
     for row in plan["rows"]:
+        if row.get("machine_heading"):
+            lines.append(row["machine_heading"])
         if row["heading"]:
-            lines.append(row["heading"])
+            lines.append(indent + row["heading"])
         extra = " · %s" % row["extra"] if row["extra"] else ""
-        lines.append("  %s%s · [%s]" % (row["label"], extra, row["status"] or "?"))
+        lines.append("%s  %s%s · [%s]" % (indent, row["label"], extra, row["status"] or "?"))
     return "\n".join(lines)

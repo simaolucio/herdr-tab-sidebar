@@ -34,7 +34,10 @@ class Fixture(unittest.TestCase):
         self.state_dir = os.path.join(self.dir.name, "state")
         self.herdr = FakeHerdr(snapshot(SNAP))
         self.reload = mock.Mock(return_value="applied")
+        self.config_dir = os.path.join(self.dir.name, "plugin-config")
+        os.makedirs(self.config_dir)
         env = {"HERDR_CONFIG_PATH": self.config, "HERDR_PLUGIN_STATE_DIR": self.state_dir,
+               "HERDR_PLUGIN_CONFIG_DIR": self.config_dir,
                "HERDR_BIN_PATH": fake_command(self.dir.name, 0),
                "HERDR_SOCKET_PATH": "unused"}
         for patcher in (mock.patch.dict(os.environ, env),

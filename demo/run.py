@@ -14,6 +14,7 @@ prepared text, and their agent states are reported with
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import signal
 import subprocess
@@ -130,8 +131,9 @@ def _stop(signum, frame):
 
 
 class Demo(sandbox.Sandbox):
-    def __init__(self, herdr_bin: str, prefix: str):
+    def __init__(self, herdr_bin: str, prefix: str, machine: str = None):
         super().__init__(herdr_bin, CONFIG % prefix)
+        self.machine = machine
         shell = os.path.join(self.dir, "bin", "demo-shell")
         with open(shell, "w", encoding="utf-8") as stream:
             stream.write(PANE_SHELL)
@@ -196,6 +198,11 @@ class Demo(sandbox.Sandbox):
         for pane_id in wanted:
             self.agent(pane_id, "working", AGENT)
         self.cli("plugin", "link", REPO)
+        if self.machine:
+            config_dir = self.cli("plugin", "config-dir", PLUGIN)["text"]
+            os.makedirs(config_dir, exist_ok=True)
+            with open(os.path.join(config_dir, "machine.json"), "w", encoding="utf-8") as stream:
+                json.dump({"name": self.machine}, stream)
         self.cli("plugin", "action", "invoke", "%s.apply" % PLUGIN)
         logs = self.settle()
         if logs[-1]["status"] != "succeeded":
@@ -252,6 +259,8 @@ def main() -> int:
     parser.add_argument("--prefix", default="ctrl+g",
                         help="prefix key of the demo session (default: %(default)s); pick "
                              "another one if the Herdr you start this from uses the same key")
+    parser.add_argument("--machine", metavar="NAME",
+                        help="turn on machine grouping with this machine name")
     parser.add_argument("--rows", type=int, default=44, help="screen height for --text and --svg")
     parser.add_argument("--cols", type=int, default=108, help="screen width for --text and --svg")
     args = parser.parse_args()
@@ -263,7 +272,7 @@ def main() -> int:
         signal.signal(signum, _stop)
     box = None
     try:
-        box = Demo(sandbox.find_herdr(args.herdr), args.prefix)
+        box = Demo(sandbox.find_herdr(args.herdr), args.prefix, args.machine)
         if interactive:
             print("Demo session on a throwaway Herdr server. Your own Herdr session and "
                   "config are not touched.")

@@ -140,7 +140,8 @@ def write_patches(herdr: Herdr, source: str, patches: Dict[str, dict]) -> List[s
     return gone
 
 
-def converge(herdr: Herdr, state: State, source: str, force: bool) -> dict:
+def converge(herdr: Herdr, state: State, source: str, force: bool,
+             machine: Optional[planner.Machine] = None) -> dict:
     """Write until a fresh snapshot needs no change. Caller holds the lock.
 
     The limit is time, not a number of passes: during a burst the session can
@@ -155,7 +156,7 @@ def converge(herdr: Herdr, state: State, source: str, force: bool) -> dict:
         attempt += 1
         ticket = state.last_ticket()
         snapshot = herdr.snapshot()
-        plan = planner.build_plan(snapshot)
+        plan = planner.build_plan(snapshot, machine)
         patches = planner.diff(plan, force=force and attempt == 1)
         if attempt == 1:
             # Reapplied on every run: the view is lost when the server
@@ -184,7 +185,7 @@ def converge(herdr: Herdr, state: State, source: str, force: bool) -> dict:
 
 
 def sync(herdr: Herdr, state: State, source: str, force: bool = False,
-         reason: str = "") -> dict:
+         reason: str = "", machine: Optional[planner.Machine] = None) -> dict:
     if not state.enabled:
         return {"result": "disabled"}
     ticket = state.take_ticket()
@@ -193,7 +194,7 @@ def sync(herdr: Herdr, state: State, source: str, force: bool = False,
             return {"result": "disabled"}
         if not force and state.handled() >= ticket:
             return {"result": "coalesced"}
-        result = converge(herdr, state, source, force)
+        result = converge(herdr, state, source, force, machine)
         result["reason"] = reason
         result["at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
         state.record(result)
@@ -224,7 +225,8 @@ def clear(herdr: Herdr, state: State, source: str) -> dict:
         return {"result": "cleared", "panes_cleared": clear_tokens(herdr, source), "view": view}
 
 
-def describe(snapshot: Optional[dict], state: State) -> dict:
+def describe(snapshot: Optional[dict], state: State,
+             machine: Optional[planner.Machine] = None) -> dict:
     info = {
         "enabled": state.enabled,
         "reload_pending": state.reload_pending,
@@ -237,8 +239,9 @@ def describe(snapshot: Optional[dict], state: State) -> dict:
             info["last_sync"] = json.load(stream)
     except (FileNotFoundError, ValueError):
         info["last_sync"] = None
+    info["machine"] = machine._asdict() if machine else None
     if snapshot is not None:
-        plan = planner.build_plan(snapshot)
+        plan = planner.build_plan(snapshot, machine)
         info["panes_with_tokens"] = sum(1 for have in plan["current"].values() if have)
         info["panes_needing_change"] = len(planner.diff(plan))
         info["rows_planned"] = len(plan["rows"])

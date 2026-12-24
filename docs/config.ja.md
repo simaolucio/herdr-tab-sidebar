@@ -13,13 +13,14 @@
 [ui.sidebar.agents]
 row_gap = 0
 rows = [
+  [{ token = "$ts_hhead", bold = true }],
   [{ token = "$ts_group", bold = true }],
-  ["$ts_label", "$ts_extra", { token = "machine", rules = [{ equals = "Local", hide = true }] }, "state_icon"],
+  ["$ts_label", "$ts_extra", "state_icon"],
 ]
 # <<< herdr-tab-sidebar <<<
 ```
 
-- 新しいファイルは、古いファイルと置き換える前に `herdr config check` で検査します。変更前のファイルのコピーは、プラグインの状態ディレクトリ（`~/.local/state/herdr/plugins/tyamanak.tab-sidebar/backups/`、または `$XDG_STATE_HOME` の下）に残ります。変更のたびにコピーが増え、既存のコピーは上書きされません。
+- 新しいファイルは、古いファイルと置き換える前に `herdr config check` で検査します。変更前のファイルのコピーは、プラグインの状態ディレクトリ（`~/.local/state/herdr/plugins/simaolucio.tab-sidebar/backups/`、または `$XDG_STATE_HOME` の下）に残ります。変更のたびにコピーが増え、既存のコピーは上書きされません。
 - `config.toml` がすでに何らかの形で `[ui.sidebar.agents]` を定義している場合、`apply` は拒否して何も変更しません。既存の定義を削除またはコメントアウトしてから `apply` を実行してください。2 つのレイアウトを同時に有効にはできません。自分の定義の一部を戻したい場合（2 行目に独自のトークンを入れたい場合など）は、管理ブロック内の行を編集してください。編集した内容は次の `apply` まで残り、そのときに管理ブロックは初期状態に戻ります。`release` は管理ブロックを完全に削除します。
 - `config.toml` がシンボリックリンクの場合（dotfiles リポジトリなど）、リンク先のファイルを書き換え、リンク自体は維持します。ファイルに書き込めない場合（読み取り専用のストアなど）、`apply` は失敗し、何も変更しません。
 - `apply` や `release` の処理中に `config.toml` が変更された場合（エディターでの保存や別のツールなど）、書き込みは行わずにその旨を通知します。再度実行してください。

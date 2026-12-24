@@ -6,7 +6,7 @@ This page is part of the [README](../README.md) for herdr-tab-sidebar.
 
 ## What it changes
 
-**`config.toml`.** `apply` appends these 8 lines to the end of Herdr's
+**`config.toml`.** `apply` appends these 9 lines to the end of Herdr's
 `config.toml` and touches nothing else. `release` removes them, leaving the
 file byte for byte as it was.
 
@@ -15,15 +15,16 @@ file byte for byte as it was.
 [ui.sidebar.agents]
 row_gap = 0
 rows = [
+  [{ token = "$ts_hhead", bold = true }],
   [{ token = "$ts_group", bold = true }],
-  ["$ts_label", "$ts_extra", { token = "machine", rules = [{ equals = "Local", hide = true }] }, "state_icon"],
+  ["$ts_label", "$ts_extra", "state_icon"],
 ]
 # <<< herdr-tab-sidebar <<<
 ```
 
 - The new file is checked with `herdr config check` before replacing the old
   one. A copy of the old file is saved in the plugin's state directory
-  (`~/.local/state/herdr/plugins/tyamanak.tab-sidebar/backups/`, or under
+  (`~/.local/state/herdr/plugins/simaolucio.tab-sidebar/backups/`, or under
   `$XDG_STATE_HOME`). Every change adds a copy; none is overwritten.
 - If `config.toml` already defines `[ui.sidebar.agents]` in any form, `apply`
   refuses and changes nothing. Remove or comment out yours, then run `apply`.

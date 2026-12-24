@@ -21,8 +21,8 @@
 ## インストール
 
 ```sh
-herdr plugin install tyamanak/herdr-tab-sidebar
-herdr plugin action invoke tyamanak.tab-sidebar.apply
+herdr plugin install simaolucio/herdr-tab-sidebar
+herdr plugin action invoke simaolucio.tab-sidebar.apply
 ```
 
 `config.toml` が書き換わり、`[ui.sidebar.agents]` が追加されます。
@@ -36,14 +36,14 @@ herdr plugin action invoke tyamanak.tab-sidebar.apply
 1. 本プラグインの解除
 
    ```sh
-   herdr plugin action invoke tyamanak.tab-sidebar.release
+   herdr plugin action invoke simaolucio.tab-sidebar.release
    ```
 
 2. 状態の確認
 
    ```sh
-   herdr plugin action invoke tyamanak.tab-sidebar.status
-   herdr plugin log list --plugin tyamanak.tab-sidebar
+   herdr plugin action invoke simaolucio.tab-sidebar.status
+   herdr plugin log list --plugin simaolucio.tab-sidebar
    ```
 
    最新の `status` のエントリーが `state: released` で終わっているのを確認して次へ進んでください。もし `released` にならない場合は、[解除が終わらないとき](docs/config.ja.md#解除が終わらないとき)を参照してください。
@@ -51,7 +51,7 @@ herdr plugin action invoke tyamanak.tab-sidebar.apply
 3. アンインストール
 
    ```sh
-   herdr plugin uninstall tyamanak.tab-sidebar
+   herdr plugin uninstall simaolucio.tab-sidebar
    ```
 
 プラグインの行を `config.toml` から手作業で取り除く場合は、[手作業で取り除く](docs/config.ja.md#手作業で取り除く)を参照してください。

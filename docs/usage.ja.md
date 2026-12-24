@@ -17,8 +17,8 @@
 ## 確認
 
 ```sh
-herdr plugin action invoke tyamanak.tab-sidebar.status
-herdr plugin log list --plugin tyamanak.tab-sidebar
+herdr plugin action invoke simaolucio.tab-sidebar.status
+herdr plugin log list --plugin simaolucio.tab-sidebar
 ```
 
 ログの最新の `status` のエントリーの最後の行を確認してください。`state: applied` か `state: released`、またはそのどちらかになるのを妨げている原因が出力されます。アクションはバックグラウンドで動作するため、出力やエラーは呼び出した端末ではなくプラグインログに残ります。エントリーが実行中で結果が出ていない場合は、少し待ってからログを再度確認してください。
@@ -35,10 +35,10 @@ python3 main.py status --expect applied    # or: --expect released
 
 | アクション | 効果 |
 |---|---|
-| `tyamanak.tab-sidebar.apply` | 管理ブロックを `config.toml` に追加して設定を再読み込みし、ビューを設定してすべてのトークンを書き込む |
-| `tyamanak.tab-sidebar.release` | ビューとすべてのトークンを削除し、管理ブロックを取り除いて設定を再読み込みする |
-| `tyamanak.tab-sidebar.resync` | 現在のセッションをもとに、ビューとすべてのトークンを書き直す |
-| `tyamanak.tab-sidebar.status` | 状態を報告する。何も変更しない |
+| `simaolucio.tab-sidebar.apply` | 管理ブロックを `config.toml` に追加して設定を再読み込みし、ビューを設定してすべてのトークンを書き込む |
+| `simaolucio.tab-sidebar.release` | ビューとすべてのトークンを削除し、管理ブロックを取り除いて設定を再読み込みする |
+| `simaolucio.tab-sidebar.resync` | 現在のセッションをもとに、ビューとすべてのトークンを書き直す |
+| `simaolucio.tab-sidebar.status` | 状態を報告する。何も変更しない |
 
 一覧はセッションの変化に自動で追従し（ワークスペースの名前変更、タブの作成・クローズ・名前変更・移動、ペインのクローズ・移動、エージェントの検出とその状態の変化）、サーバーの再起動後も復元されます。それでも一覧が古いままに見える場合は、`resync` を実行してください。
 
@@ -47,7 +47,7 @@ python3 main.py status --expect applied    # or: --expect released
 更新するには、再度インストールします。Herdr がチェックアウトを置き換えます。
 
 ```sh
-herdr plugin install tyamanak/herdr-tab-sidebar
+herdr plugin install simaolucio/herdr-tab-sidebar
 ```
 
 ## 制限

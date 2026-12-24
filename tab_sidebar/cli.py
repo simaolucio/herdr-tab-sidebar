@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-from . import config_edit, plan as planner, sync as syncer
+from . import config_edit, machine_config, plan as planner, sync as syncer
 from .api import Herdr, HerdrError
 
 MANIFEST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -54,6 +54,21 @@ def state_dir() -> str:
     return directory
 
 
+def config_dir() -> str:
+    directory = os.environ.get("HERDR_PLUGIN_CONFIG_DIR")
+    if not directory:
+        base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
+            os.path.expanduser("~"), ".config"
+        )
+        directory = os.path.join(base, "herdr", "plugins", "config", plugin_id())
+    return directory
+
+
+def machine():
+    """This machine's grouping settings, or None when grouping is off."""
+    return machine_config.load(config_dir())
+
+
 def state() -> syncer.State:
     return syncer.State(state_dir())
 
@@ -91,11 +106,13 @@ def cmd_event(args) -> dict:
     event = os.environ.get("HERDR_PLUGIN_EVENT", "")
     # The server forgets tokens and the view when it restarts or hands over.
     force = event == "startup"
-    return syncer.sync(Herdr(), state(), source(), force=force, reason=event or "event")
+    return syncer.sync(Herdr(), state(), source(), force=force, reason=event or "event",
+                       machine=machine())
 
 
 def cmd_resync(args) -> dict:
-    return syncer.sync(Herdr(), state(), source(), force=True, reason="resync")
+    return syncer.sync(Herdr(), state(), source(), force=True, reason="resync",
+                       machine=machine())
 
 
 class NotUndone(Exception):
@@ -177,7 +194,8 @@ def cmd_apply(args) -> dict:
             owed = changed or current.reload_pending
             reloaded = reload_and_note(current) if owed else "unchanged"
             current.set_enabled(True)
-            result = syncer.sync(herdr, current, source(), force=True, reason="apply")
+            result = syncer.sync(herdr, current, source(), force=True, reason="apply",
+                                 machine=machine())
         except (HerdrError, syncer.SyncError, OSError) as error:
             # Do not leave the row layout behind without its tokens: every
             # row would show nothing but a state icon. OSError is a state
@@ -248,7 +266,7 @@ def read_snapshot(path=None) -> dict:
 def cmd_status(args) -> int:
     """Read-only. With --expect, say whether apply or release really took effect."""
     directory = state_dir()
-    info = syncer.describe(read_snapshot(), syncer.State(directory, create=False))
+    info = syncer.describe(read_snapshot(), syncer.State(directory, create=False), machine())
     path = config_edit.config_path()
     try:
         info["config_block"] = config_edit.has_block(path)
@@ -295,7 +313,7 @@ def cmd_status(args) -> int:
 
 def cmd_preview(args) -> None:
     """Read-only: print the rows a snapshot would produce. Writes nothing."""
-    print(planner.render_preview(planner.build_plan(read_snapshot(args.snapshot))))
+    print(planner.render_preview(planner.build_plan(read_snapshot(args.snapshot), machine())))
 
 
 def main(argv=None) -> int:
@@ -313,7 +331,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         result = args.handler(args)
-    except (HerdrError, syncer.SyncError, config_edit.ConfigError, NotUndone, OSError) as error:
+    except (HerdrError, syncer.SyncError, config_edit.ConfigError, NotUndone,
+            machine_config.MachineConfigError, OSError) as error:
         # OSError: a state or config file that could not be read or written.
         print("tab-sidebar: %s" % error, file=sys.stderr)
         return 1

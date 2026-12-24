@@ -17,16 +17,17 @@ from typing import Optional, Tuple
 BEGIN = "# >>> herdr-tab-sidebar: managed block, remove with the plugin's release action >>>"
 END = "# <<< herdr-tab-sidebar <<<"
 
-# Label Herdr gives this machine when the client shows several machines.
-LOCAL_MACHINE_LABEL = "Local"
-
+# The machine heading row stays empty, and so disappears, on a server
+# without machine grouping. Herdr's own `machine` label is left out: the
+# heading above each machine's rows already names it.
 LAYOUT = """[ui.sidebar.agents]
 row_gap = 0
 rows = [
+  [{ token = "$ts_hhead", bold = true }],
   [{ token = "$ts_group", bold = true }],
-  ["$ts_label", "$ts_extra", { token = "machine", rules = [{ equals = "%s", hide = true }] }, "state_icon"],
+  ["$ts_label", "$ts_extra", "state_icon"],
 ]
-""" % LOCAL_MACHINE_LABEL
+"""
 
 BLOCK = "%s\n%s%s\n" % (BEGIN, LAYOUT, END)
 

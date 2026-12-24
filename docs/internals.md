@@ -19,10 +19,14 @@ differences with `pane.report_metadata`. Nothing stays running.
 | `ts_group` | first representative of a workspace | heading text |
 | `ts_label` | representative | tab name |
 | `ts_extra` | representative | `+N` other agents, `!` if one needs attention |
+| `ts_host` | representative (machine grouping on) | machine sort key, `<order>-<name>` |
+| `ts_hhead` | first representative of the machine | machine heading text |
 
-`agent.view.set` (source `plugin:tyamanak.tab-sidebar`, label `tabs`) keeps
-the representatives plus any unmarked panes, sorting by `ts_m`,
-Herdr's `workspace_order`, then `ts_pos`. Because Herdr manages
+`agent.view.set` (source `plugin:simaolucio.tab-sidebar`, label `tabs`) keeps
+the representatives plus any unmarked panes, sorting by `ts_m`, `ts_host`,
+Herdr's `workspace_order`, then `ts_pos`. In a client connected to several
+machines, the selected machine's view applies to the combined list, and
+`ts_host` keeps each machine's rows together. Because Herdr manages
 workspace order, reordering workspaces needs no hooks and no token changes.
 
 Runs are serialised with a lock under the plugin's state directory. A run that
