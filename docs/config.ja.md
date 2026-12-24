@@ -6,7 +6,7 @@
 
 ## 変更する内容
 
-**`config.toml`。** `apply` は Herdr の `config.toml` の末尾に次の 8 行を追記し、ファイルの他の部分には一切触れません。`release` はその 8 行を削除し、ファイルをバイト単位で元に戻します。
+**`config.toml`。** `apply` は Herdr の `config.toml` の末尾に次の 9 行を追記し、ファイルの他の部分には一切触れません。`release` はその 9 行を削除し、ファイルをバイト単位で元に戻します。
 
 ```toml
 # >>> herdr-tab-sidebar: managed block, remove with the plugin's release action >>>
